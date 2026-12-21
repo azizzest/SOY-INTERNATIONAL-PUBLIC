@@ -26,10 +26,10 @@ import {
   wordsForLesson,
 } from "../../../src/features/learning/index.mjs";
 
-test("public lesson catalog matches its pinned SOY source and keeps active canonical lessons only", () => {
+test("synthetic lesson catalog matches its pinned fixture and keeps active lessons only", () => {
   const sourcePath = new URL("../../../src/features/learning/data/slm-lessons-public.json", import.meta.url);
   const sourceBytes = readFileSync(sourcePath);
-  assert.equal(createHash("sha256").update(sourceBytes).digest("hex"), "10e55b5d6e303aa978a28d7fa9b204ca1de4c7c992dffd7b0713774d78ad1aab");
+  assert.equal(createHash("sha256").update(sourceBytes).digest("hex"), "1eddb87f31e454f4a00c9798fef202c26c514e5a3c92d0edac9f9473e98a2ed4");
   assert.equal(PUBLIC_LESSON_CATALOG.schema_version, 2);
   assert.equal(PUBLIC_LESSON_CATALOG.active_curriculum_version, 2);
   assert.deepEqual([1, 2, 3, 4].map((level) => lessonsForLevel(level).length), [1, 1, 1, 1]);
