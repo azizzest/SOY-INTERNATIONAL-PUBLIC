@@ -1,0 +1,19 @@
+-- Roll back only SLM-03 objects. Back up the local DB first if SLM rows exist.
+DROP TABLE IF EXISTS slm_certificates;
+DROP TABLE IF EXISTS slm_certificate_eligibility;
+DROP TABLE IF EXISTS slm_final_exams;
+DROP TABLE IF EXISTS slm_recovery_lesson_words;
+DROP TABLE IF EXISTS slm_recovery_attempts;
+DROP TABLE IF EXISTS slm_recovery_lessons;
+DROP TABLE IF EXISTS slm_recovery_pool;
+DROP TABLE IF EXISTS slm_retention_schedules;
+DROP TABLE IF EXISTS slm_writing_attempts;
+DROP TABLE IF EXISTS slm_learning_sessions;
+DROP TABLE IF EXISTS slm_vocabulary_progress;
+DROP TABLE IF EXISTS slm_assessment_word_results;
+DROP TABLE IF EXISTS slm_assessment_attempts;
+DROP TABLE IF EXISTS slm_lesson_words;
+DROP TABLE IF EXISTS slm_lessons;
+DROP TABLE IF EXISTS slm_curriculum_memberships;
+DROP TABLE IF EXISTS slm_vocabulary_aliases;
+DROP TABLE IF EXISTS slm_vocabulary;

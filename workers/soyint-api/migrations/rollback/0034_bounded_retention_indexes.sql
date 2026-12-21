@@ -1,0 +1,13 @@
+DROP INDEX IF EXISTS rate_limits_window_cleanup_idx;
+DROP INDEX IF EXISTS sessions_expiry_cleanup_idx;
+DROP INDEX IF EXISTS action_tokens_expiry_cleanup_idx;
+DROP INDEX IF EXISTS action_tokens_used_cleanup_idx;
+DROP INDEX IF EXISTS placement_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS review_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS course_lesson_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS course_vocabulary_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS course_writing_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS final_exam_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS slm_final_exams_expiry_cleanup_idx;
+DROP INDEX IF EXISTS slm_assessment_attempts_expiry_cleanup_idx;
+DROP INDEX IF EXISTS slm_learning_sessions_abandoned_cleanup_idx;

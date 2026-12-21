@@ -1,0 +1,9 @@
+{
+  "name": "soyint-account-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "node ../../tools/verify-release-inputs.mjs",
+    "test": "node --test test/*.mjs"
+  }
+}

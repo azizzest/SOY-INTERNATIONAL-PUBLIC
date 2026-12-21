@@ -1,0 +1,121 @@
+name: Source security and quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: npm ci && npm audit --audit-level=moderate
+      - run: npm ci && npm audit --audit-level=moderate
+        working-directory: apps/chai
+      - name: Generate isolated synthetic fixtures
+        run: python3 tools/generate-public-fixtures.py
+      - name: Build
+        working-directory: apps/chai
+        env:
+          VITE_CHAI_API_ENABLED: "true"
+        run: npm run build
+      - name: App tests
+        working-directory: apps/chai
+        run: npm test
+      - name: Security adapter tests
+        working-directory: apps/chai
+        run: npm run test:security-adapter
+      - name: Staging guard tests
+        working-directory: apps/chai
+        run: npm run test:staging-contract
+      - name: Security model and scanner regressions
+        working-directory: apps/chai
+        run: |
+          node --test tests/security/model/*.test.mjs
+          node --test tests/security/publication-synthetic.test.mjs ../../tools/gitleaks-policy.test.mjs
+      - name: Learning and account regressions
+        working-directory: apps/chai
+        run: node --test tests/unit/learning/*.test.mjs tests/unit/account/*.test.mjs
+      - name: Install browser
+        working-directory: apps/chai
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        working-directory: apps/chai
+        run: npm run test:e2e:core
+      - name: Pages assembly tests
+        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_chai_pages_build.py' -v
+      - name: Worker security regressions with synthetic inputs
+        run: node --test test/auth_logic.mjs test/router_security.mjs test/admin_auth.mjs
+        working-directory: workers/soyint-api
+      - name: Verify synthetic input integrity
+        run: node tools/verify-release-inputs.mjs
+
+  protected-publication:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality
+    environment: protected-publication
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - name: Generate isolated synthetic fixtures
+        run: python3 tools/generate-public-fixtures.py
+      - name: Build exact candidate
+        working-directory: apps/chai
+        env:
+          VITE_CHAI_API_ENABLED: "true"
+        run: npm ci && npm run build
+      - name: Protected publication scan
+        env:
+          SECURITY_CANDIDATE_SHA: ${{ github.sha }}
+          SECURITY_PUBLIC_ALLOWLIST: apps,workers,tools,admin-site,.github,README.md,deploy,tests,package.json,package-lock.json
+          SECURITY_ARTIFACT_ROOTS: apps/chai/dist
+          SECURITY_PRIVATE_MARKERS: ${{ secrets.PROTECTED_MARKERS }}
+        run: |
+          test -n "$SECURITY_PRIVATE_MARKERS"
+          node apps/chai/tools/security/publication-scan.mjs .
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          set -eu
+          curl --fail --silent --show-error --location https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=--all .
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          upload: never
+          output: ${{ runner.temp }}/codeql-results
+      - run: node apps/chai/scripts/verify-codeql-sarif.mjs "$RUNNER_TEMP/codeql-results"

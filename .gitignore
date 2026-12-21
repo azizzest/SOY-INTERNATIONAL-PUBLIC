@@ -1,0 +1,23 @@
+node_modules
+dist/
+build/
+.release-inputs/
+workers/soyint-api/src/writing-assets.generated.js
+workers/soyint-api/migrations/0041_university_completeness_source_targets.sql
+apps/chai/tests/security/publication-scan.test.mjs
+apps/chai/tests/security/core-integration.test.mjs
+apps/chai/tests/security/app-backed.test.ts
+__pycache__/
+*.pyc
+apps/chai/test-results/
+apps/chai/playwright-report/
+
+# Restricted runtime inputs are provisioned only in a trusted environment.
+**/release-private-data.js
+apps/chai/src/features/learning/data/
+apps/chai/public/curriculum/
+apps/chai/public/catalogue/
+workers/soyint-api/src/writing-reference.js
+workers/soyint-api/src/source-catalogue-translations.js
+
+tools/release-inputs-manifest.json

@@ -1,0 +1,6 @@
+DROP TABLE university_catalogue_recovery_v2_publish_guard;
+DROP TRIGGER university_catalogue_recovery_v2_approvals_no_update;
+DROP TRIGGER university_catalogue_recovery_v2_approvals_no_delete;
+DROP TABLE university_catalogue_recovery_v2_approvals;
+DROP TABLE university_catalogue_recovery_v2_records;
+DROP TABLE university_catalogue_recovery_v2_batches;

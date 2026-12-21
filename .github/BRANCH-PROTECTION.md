@@ -1,0 +1,3 @@
+Protect main with pull requests, required review, stale approval dismissal, required quality, secret-scan and codeql checks, and no force pushes or deletion. Require checks on the latest head. Enable native secret scanning and push protection where available. Require a separately controlled protected-content scan of the exact reviewed SHA before public release; do not provide private markers or inputs to untrusted pull request code.
+
+Restrict the protected-publication environment to protected main. Its marker secret must never be available to pull requests. The environment and external pull-request check require configuration on the destination repository before use.
